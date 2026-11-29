@@ -68,6 +68,7 @@ import com.example.i18n.stringsForLanguage
 import com.example.ui.screens.ActiveWorkoutScreen
 import com.example.ui.screens.CustomRoutineStudioScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.LevelSelectionScreen
 import com.example.ui.screens.ProgressScreen
 import com.example.ui.screens.ProgressionsScreen
 import com.example.ui.screens.RoutinePlannerScreen
@@ -123,11 +124,19 @@ fun BodyFlowApp(
     var progressionInitialCategory by remember { mutableStateOf(ExerciseCategory.PUSH) }
     var showCustomStudio by remember { mutableStateOf(false) }
     var studioEditingRoutine by remember { mutableStateOf<RoutineWithItems?>(null) }
+    var showLevelSelection by remember { mutableStateOf(false) }
+
+    LaunchedEffect(selectedTab) {
+        if (selectedTab != AppTab.SETTINGS) {
+            showLevelSelection = false
+        }
+    }
 
     LaunchedEffect(startSessionTrigger) {
         if (startSessionTrigger > 0) {
             showCustomStudio = false
             studioEditingRoutine = null
+            showLevelSelection = false
             viewModel.startTodaysTwentyMinSession()
         }
     }
@@ -136,6 +145,7 @@ fun BodyFlowApp(
         if (openMuscleMapTrigger > 0) {
             showCustomStudio = false
             studioEditingRoutine = null
+            showLevelSelection = false
             viewModel.selectTab(AppTab.PROGRESS)
         }
     }
@@ -157,7 +167,7 @@ fun BodyFlowApp(
     }
 
     // Back press on non-Home tabs returns cleanly to Home
-    if (selectedTab != AppTab.HOME && !(selectedTab == AppTab.WORKOUT && activeWorkout.isActive)) {
+    if (selectedTab != AppTab.HOME && !showLevelSelection && !(selectedTab == AppTab.WORKOUT && activeWorkout.isActive)) {
         BackHandler { viewModel.selectTab(AppTab.HOME) }
     }
 
@@ -175,7 +185,7 @@ fun BodyFlowApp(
                 NavDest(AppTab.SETTINGS, strings.navSettings, Icons.Rounded.Settings, Icons.Outlined.Settings, "nav_settings")
             )
 
-            val showNavBar = !showCustomStudio && !(selectedTab == AppTab.WORKOUT && activeWorkout.isActive)
+            val showNavBar = !showCustomStudio && !showLevelSelection && !(selectedTab == AppTab.WORKOUT && activeWorkout.isActive)
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val useRail = maxWidth >= 700.dp
@@ -401,22 +411,33 @@ fun BodyFlowApp(
                                     modifier = contentMod
                                 )
 
-                                AppTab.SETTINGS -> SettingsScreen(
-                                    preferences = preferences,
-                                    exercises = exercises,
-                                    streakDays = widgetStreakDays,
-                                    recoveryPercent = widgetRecoveryPercent,
-                                    onSetCategoryLevel = { cat, lvl -> viewModel.setCategoryLevel(cat, lvl) },
-                                    onApplyLevelPreset = { lvl -> viewModel.applyAllCategoriesLevelPreset(lvl) },
-                                    onStartQuickSession = { viewModel.startTodaysTwentyMinSession() },
-                                    onWidgetStatusMessage = { viewModel.showMessage(it) },
-                                    onUpdatePreferences = { viewModel.updatePreferences(it) },
-                                    onExportJson = { viewModel.exportJsonToUri(it) },
-                                    onImportJson = { viewModel.importJsonFromUri(it) },
-                                    onExportCsv = { viewModel.exportCsvToUri(it) },
-                                    onImportCsv = { viewModel.importCsvFromUri(it) },
-                                    modifier = contentMod
-                                )
+                                AppTab.SETTINGS -> {
+                                    if (showLevelSelection) {
+                                        LevelSelectionScreen(
+                                            exercises = exercises,
+                                            onSetCategoryLevel = { cat, lvl -> viewModel.setCategoryLevel(cat, lvl) },
+                                            onApplyLevelPreset = { lvl -> viewModel.applyAllCategoriesLevelPreset(lvl) },
+                                            onBack = { showLevelSelection = false },
+                                            modifier = contentMod
+                                        )
+                                    } else {
+                                        SettingsScreen(
+                                            preferences = preferences,
+                                            exercises = exercises,
+                                            streakDays = widgetStreakDays,
+                                            recoveryPercent = widgetRecoveryPercent,
+                                            onOpenLevelSelection = { showLevelSelection = true },
+                                            onStartQuickSession = { viewModel.startTodaysTwentyMinSession() },
+                                            onWidgetStatusMessage = { viewModel.showMessage(it) },
+                                            onUpdatePreferences = { viewModel.updatePreferences(it) },
+                                            onExportJson = { viewModel.exportJsonToUri(it) },
+                                            onImportJson = { viewModel.importJsonFromUri(it) },
+                                            onExportCsv = { viewModel.exportCsvToUri(it) },
+                                            onImportCsv = { viewModel.importCsvFromUri(it) },
+                                            modifier = contentMod
+                                        )
+                                    }
+                                }
                             }
                         }
                     }

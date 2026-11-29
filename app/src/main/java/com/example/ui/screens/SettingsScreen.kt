@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Language
@@ -68,8 +69,7 @@ fun SettingsScreen(
     exercises: List<ExerciseEntity> = emptyList(),
     streakDays: Int = 0,
     recoveryPercent: Int = 100,
-    onSetCategoryLevel: (ExerciseCategory, Int) -> Unit = { _, _ -> },
-    onApplyLevelPreset: (Int) -> Unit = {},
+    onOpenLevelSelection: () -> Unit = {},
     onStartQuickSession: () -> Unit = {},
     onWidgetStatusMessage: (String) -> Unit = {},
     onUpdatePreferences: ((AppPreferences) -> AppPreferences) -> Unit,
@@ -83,7 +83,6 @@ fun SettingsScreen(
     val ext = LocalBodyFlowColors.current
     val context = LocalContext.current
     var showLanguageDialog by remember { mutableStateOf(false) }
-    var levelPickerCategory by remember { mutableStateOf<ExerciseCategory?>(null) }
 
     val activeByCategory = remember(exercises) {
         exercises.filter { !it.isCustom && it.isActiveLevel }.associateBy { it.categoryEnum() }
@@ -120,111 +119,96 @@ fun SettingsScreen(
             )
         }
 
-        // 0. Change Exercise Levels (L1-L6) & Quick Difficulty Presets
-        if (exercises.isNotEmpty()) {
-            item {
-                SettingsCard(
-                    title = "Change Exercise Levels",
-                    subtitle = "Adjust your active calisthenics level (L1–L6) per category or pick a difficulty preset."
+        // 0. Level Selection Screen Navigation Entry
+        item {
+            SettingsCard(
+                title = "Level Selection",
+                subtitle = "Manually set your starting level (L1–L6) for each of the 5 bodyweight categories."
+            ) {
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    border = BorderStroke(1.dp, ext.hairlineBorder),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .clickable { onOpenLevelSelection() }
+                        .testTag("settings_open_level_selection")
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        listOf(
-                            1 to "Beginner L1",
-                            3 to "Interm. L3",
-                            5 to "Advanced L5"
-                        ).forEach { (presetLvl, label) ->
-                            val allMatch = ExerciseCategory.coreCategories.all {
-                                activeByCategory[it]?.level == presetLvl
-                            }
-                            FilterChip(
-                                selected = allMatch,
-                                onClick = { onApplyLevelPreset(presetLvl) },
-                                label = { Text(label, maxLines = 1) },
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("settings_preset_l$presetLvl")
-                            )
-                        }
-                    }
-
-                    ExerciseCategory.coreCategories.forEach { cat ->
-                        val active = activeByCategory[cat]
-                        val curLvl = active?.level ?: 1
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceVariant,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable { levelPickerCategory = cat }
-                                .testTag("settings_level_row_${cat.name.lowercase()}")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
                             ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(6.dp)
-                                    ) {
-                                        Text(
-                                            text = when (cat) {
-                                                ExerciseCategory.PUSH -> s.catPush
-                                                ExerciseCategory.LEGS -> s.catLegs
-                                                ExerciseCategory.BACK -> s.catBack
-                                                ExerciseCategory.SHOULDERS -> s.catShoulders
-                                                ExerciseCategory.CORE -> s.catCore
-                                                ExerciseCategory.CUSTOM -> s.catCustom
-                                            },
-                                            style = MaterialTheme.typography.titleSmall
-                                        )
-                                        Surface(
-                                            color = MaterialTheme.colorScheme.primaryContainer,
-                                            shape = RoundedCornerShape(6.dp)
-                                        ) {
-                                            Text(
-                                                text = "L$curLvl",
-                                                style = MonoMetricSmall,
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 1.dp)
-                                            )
-                                        }
-                                    }
+                                Icon(
+                                    imageVector = Icons.Rounded.Tune,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                                Column {
                                     Text(
-                                        text = active?.name ?: "Tap to choose level",
+                                        text = "Configure Starting Levels",
+                                        style = MaterialTheme.typography.titleMedium
+                                    )
+                                    Text(
+                                        text = "Push • Legs • Back • Shoulders • Core",
                                         style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
+                            }
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                contentDescription = "Open Level Selection",
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
 
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            ExerciseCategory.coreCategories.forEach { cat ->
+                                val lvl = activeByCategory[cat]?.level ?: 1
+                                val shortLabel = when (cat) {
+                                    ExerciseCategory.PUSH -> "PUSH"
+                                    ExerciseCategory.LEGS -> "LEGS"
+                                    ExerciseCategory.BACK -> "BACK"
+                                    ExerciseCategory.SHOULDERS -> "SHLDR"
+                                    ExerciseCategory.CORE -> "CORE"
+                                    ExerciseCategory.CUSTOM -> "CUST"
+                                }
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.surface,
+                                    modifier = Modifier.weight(1f)
                                 ) {
-                                    OutlinedButton(
-                                        onClick = { onSetCategoryLevel(cat, (curLvl - 1).coerceAtLeast(1)) },
-                                        enabled = curLvl > 1,
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                        modifier = Modifier
-                                            .height(36.dp)
-                                            .testTag("settings_level_minus_${cat.name.lowercase()}")
-                                    ) { Text("−") }
-
-                                    OutlinedButton(
-                                        onClick = { onSetCategoryLevel(cat, (curLvl + 1).coerceAtMost(6)) },
-                                        enabled = curLvl < 6,
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 0.dp),
-                                        modifier = Modifier
-                                            .height(36.dp)
-                                            .testTag("settings_level_plus_${cat.name.lowercase()}")
-                                    ) { Text("+") }
+                                    Column(
+                                        modifier = Modifier.padding(vertical = 6.dp),
+                                        horizontalAlignment = Alignment.CenterHorizontally
+                                    ) {
+                                        Text(
+                                            text = shortLabel,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1
+                                        )
+                                        Text(
+                                            text = "L$lvl",
+                                            style = MonoMetricSmall,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -658,96 +642,6 @@ fun SettingsScreen(
             },
             confirmButton = {
                 TextButton(onClick = { showLanguageDialog = false }) { Text(s.cancel) }
-            }
-        )
-    }
-
-    levelPickerCategory?.let { cat ->
-        val catExercises = remember(exercises, cat) {
-            exercises.filter { !it.isCustom && it.categoryEnum() == cat }.sortedBy { it.level }
-        }
-        val activeId = activeByCategory[cat]?.id
-        AlertDialog(
-            onDismissRequest = { levelPickerCategory = null },
-            icon = { Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            title = {
-                Text(
-                    text = "Select ${
-                        when (cat) {
-                            ExerciseCategory.PUSH -> s.catPush
-                            ExerciseCategory.LEGS -> s.catLegs
-                            ExerciseCategory.BACK -> s.catBack
-                            ExerciseCategory.SHOULDERS -> s.catShoulders
-                            ExerciseCategory.CORE -> s.catCore
-                            ExerciseCategory.CUSTOM -> s.catCustom
-                        }
-                    } Level"
-                )
-            },
-            text = {
-                LazyColumn(
-                    modifier = Modifier.height(340.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    items(catExercises, key = { it.id }) { ex ->
-                        val selected = ex.id == activeId
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (selected) MaterialTheme.colorScheme.primaryContainer
-                            else MaterialTheme.colorScheme.surfaceVariant,
-                            border = BorderStroke(
-                                1.dp,
-                                if (selected) MaterialTheme.colorScheme.primary else ext.hairlineBorder
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    onSetCategoryLevel(cat, ex.level)
-                                    levelPickerCategory = null
-                                }
-                                .testTag("settings_pick_${cat.name.lowercase()}_l${ex.level}")
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Surface(
-                                    color = if (selected) MaterialTheme.colorScheme.primary
-                                    else MaterialTheme.colorScheme.surface,
-                                    shape = RoundedCornerShape(8.dp)
-                                ) {
-                                    Text(
-                                        text = "L${ex.level}",
-                                        style = MonoMetricSmall,
-                                        color = if (selected) MaterialTheme.colorScheme.onPrimary
-                                        else MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                    )
-                                }
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = ex.name,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer
-                                        else MaterialTheme.colorScheme.onSurface
-                                    )
-                                    Text(
-                                        text = ex.formCue,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        maxLines = 1
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { levelPickerCategory = null }) { Text(s.cancel) }
             }
         )
     }
