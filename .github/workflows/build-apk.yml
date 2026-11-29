@@ -26,20 +26,28 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
-      - name: Prepare debug keystore
+      - name: Prepare release signing keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -f debug.keystore.base64 ]; then
-            base64 -d debug.keystore.base64 > debug.keystore
-          elif [ ! -f debug.keystore ]; then
+          STORE_PASS="${STORE_PASSWORD:-bodyflow-release-key}"
+          KEY_PASS="${KEY_PASSWORD:-$STORE_PASS}"
+          echo "STORE_PASSWORD=$STORE_PASS" >> "$GITHUB_ENV"
+          echo "KEY_PASSWORD=$KEY_PASS" >> "$GITHUB_ENV"
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > my-upload-key.jks
+          else
             keytool -genkeypair -v \
-              -keystore debug.keystore \
-              -storepass android \
-              -alias androiddebugkey \
-              -keypass android \
+              -keystore my-upload-key.jks \
+              -storepass "$STORE_PASS" \
+              -alias upload \
+              -keypass "$KEY_PASS" \
               -keyalg RSA \
               -keysize 2048 \
               -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+              -dname "CN=BodyFlow,OU=Calisthenics,O=BodyFlow,C=US"
           fi
 
       - name: Set up Gradle
@@ -47,23 +55,23 @@ jobs:
         with:
           gradle-version: '9.3.1'
 
-      - name: Build Debug APK
-        run: gradle :app:assembleDebug --stacktrace
+      - name: Build Release APK (non-debuggable)
+        run: gradle :app:assembleRelease --stacktrace
 
-      - name: Copy APK with friendly name
-        run: cp app/build/outputs/apk/debug/app-debug.apk BodyFlow-debug.apk
+      - name: Copy Release APK with friendly name
+        run: cp app/build/outputs/apk/release/app-release.apk BodyFlow.apk
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: BodyFlow-debug-apk
-          path: BodyFlow-debug.apk
+          name: BodyFlow-release-apk
+          path: BodyFlow.apk
 
       - name: Publish GitHub Release on version tag
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: BodyFlow-debug.apk
+          files: BodyFlow.apk
           generate_release_notes: true
           make_latest: 'true'
 
@@ -73,6 +81,6 @@ jobs:
         with:
           tag_name: latest
           name: BodyFlow Latest APK
-          body: Automatically built Android APK from the latest commit. Tap `BodyFlow-debug.apk` below to download and install on Android.
-          files: BodyFlow-debug.apk
+          body: Non-debuggable Release Android APK automatically built from the latest commit. Tap `BodyFlow.apk` below to download and install on Android.
+          files: BodyFlow.apk
           make_latest: 'true'

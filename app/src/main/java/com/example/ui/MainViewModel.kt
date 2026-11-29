@@ -129,6 +129,39 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch { repo.setActiveExerciseLevel(exercise) }
     }
 
+    fun setCategoryLevel(category: ExerciseCategory, targetLevel: Int) {
+        val clamped = targetLevel.coerceIn(1, 6)
+        val target = exercises.value.firstOrNull {
+            !it.isCustom && it.categoryEnum() == category && it.level == clamped
+        } ?: return
+        viewModelScope.launch {
+            repo.setActiveExerciseLevel(target)
+            _statusBanner.value = "${category.name.lowercase().replaceFirstChar { it.uppercase() }} set to L${target.level}: ${target.name}"
+        }
+    }
+
+    fun applyAllCategoriesLevelPreset(targetLevel: Int) {
+        val clamped = targetLevel.coerceIn(1, 6)
+        val allEx = exercises.value
+        viewModelScope.launch {
+            ExerciseCategory.coreCategories.forEach { cat ->
+                val target = allEx.firstOrNull {
+                    !it.isCustom && it.categoryEnum() == cat && it.level == clamped
+                }
+                if (target != null) {
+                    repo.setActiveExerciseLevel(target)
+                }
+            }
+            val label = when (clamped) {
+                1 -> "Beginner (L1)"
+                3 -> "Intermediate (L3)"
+                5 -> "Advanced (L5)"
+                else -> "Level $clamped"
+            }
+            _statusBanner.value = "All 5 categories updated to $label"
+        }
+    }
+
     fun toggleMastered(exercise: ExerciseEntity) {
         viewModelScope.launch { repo.setExerciseMastered(exercise.id, !exercise.isMastered) }
     }
@@ -565,6 +598,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
      * Mid-workout quick -1 Level / +1 Level swap on an exercise card.
      */
     fun swapBlockLevel(blockId: String, deltaLevel: Int) {
+        val byId = exercises.value.associateBy { it.id }
+        val block = _activeWorkout.value.blocks.firstOrNull { it.blockId == blockId } ?: return
+        val cur = byId[block.exerciseId] ?: return
+        if (cur.isCustom) return
+        setBlockLevel(blockId, (cur.level + deltaLevel).coerceIn(1, 6))
+    }
+
+    /**
+     * Mid-workout direct level selector (L1-L6) from the session options menu.
+     */
+    fun setBlockLevel(blockId: String, targetLevel: Int) {
+        val clamped = targetLevel.coerceIn(1, 6)
         val allEx = exercises.value
         val byId = allEx.associateBy { it.id }
         _activeWorkout.update { state ->
@@ -573,9 +618,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 else {
                     val cur = byId[block.exerciseId] ?: return@map block
                     if (cur.isCustom) return@map block
-                    val targetLevel = (cur.level + deltaLevel).coerceIn(1, 6)
                     val next = allEx.firstOrNull {
-                        !it.isCustom && it.category == cur.category && it.level == targetLevel
+                        !it.isCustom && it.category == cur.category && it.level == clamped
                     } ?: return@map block
                     block.copy(
                         exerciseId = next.id,

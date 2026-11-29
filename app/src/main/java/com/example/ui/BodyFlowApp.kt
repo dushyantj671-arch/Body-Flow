@@ -353,6 +353,8 @@ fun BodyFlowApp(
                                             onDismissUndoSet = { viewModel.dismissUndoSet() },
                                             onAddSet = { b, w -> viewModel.addSetToBlock(b, w) },
                                             onSwapLevel = { b, d -> viewModel.swapBlockLevel(b, d) },
+                                            onSetBlockLevel = { b, lvl -> viewModel.setBlockLevel(b, lvl) },
+                                            onUpdatePreferences = { viewModel.updatePreferences(it) },
                                             onUpdateNotes = { viewModel.updateActiveWorkoutNotes(it) },
                                             onFinish = { viewModel.finishActiveWorkout() },
                                             onDiscard = { viewModel.discardActiveWorkout() },
@@ -401,8 +403,11 @@ fun BodyFlowApp(
 
                                 AppTab.SETTINGS -> SettingsScreen(
                                     preferences = preferences,
+                                    exercises = exercises,
                                     streakDays = widgetStreakDays,
                                     recoveryPercent = widgetRecoveryPercent,
+                                    onSetCategoryLevel = { cat, lvl -> viewModel.setCategoryLevel(cat, lvl) },
+                                    onApplyLevelPreset = { lvl -> viewModel.applyAllCategoriesLevelPreset(lvl) },
                                     onStartQuickSession = { viewModel.startTodaysTwentyMinSession() },
                                     onWidgetStatusMessage = { viewModel.showMessage(it) },
                                     onUpdatePreferences = { viewModel.updatePreferences(it) },

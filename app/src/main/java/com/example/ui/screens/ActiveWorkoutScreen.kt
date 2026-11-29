@@ -34,19 +34,27 @@ import androidx.compose.material.icons.rounded.ExpandLess
 import androidx.compose.material.icons.rounded.ExpandMore
 import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.LinkOff
+import androidx.compose.material.icons.rounded.MoreVert
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.SkipNext
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VolumeOff
+import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -114,6 +122,8 @@ fun ActiveWorkoutScreen(
     onDismissUndoSet: () -> Unit,
     onAddSet: (String, Boolean) -> Unit,
     onSwapLevel: (String, Int) -> Unit,
+    onSetBlockLevel: (String, Int) -> Unit = { _, _ -> },
+    onUpdatePreferences: ((AppPreferences) -> AppPreferences) -> Unit = {},
     onUpdateNotes: (String) -> Unit,
     onFinish: () -> Unit,
     onDiscard: () -> Unit,
@@ -126,6 +136,8 @@ fun ActiveWorkoutScreen(
     val exById = remember(exercises) { exercises.associateBy { it.id } }
     val expandedDemos = remember { mutableStateMapOf<String, Boolean>() }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    var showOptionsMenu by remember { mutableStateOf(false) }
+    var showChangeLevelsDialog by remember { mutableStateOf(false) }
 
     // Back handler keeps session alive in background & returns to Home
     BackHandler { onNavigateBack() }
@@ -202,7 +214,82 @@ fun ActiveWorkoutScreen(
                             )
                         }
 
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box {
+                                IconButton(
+                                    onClick = { showOptionsMenu = true },
+                                    modifier = Modifier.testTag("workout_options_menu_button")
+                                ) {
+                                    Icon(
+                                        Icons.Rounded.MoreVert,
+                                        contentDescription = "Session options",
+                                        tint = MaterialTheme.colorScheme.onSurface
+                                    )
+                                }
+                                DropdownMenu(
+                                    expanded = showOptionsMenu,
+                                    onDismissRequest = { showOptionsMenu = false }
+                                ) {
+                                    DropdownMenuItem(
+                                        text = { Text("Change Exercise Levels") },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Rounded.Tune,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary
+                                            )
+                                        },
+                                        onClick = {
+                                            showOptionsMenu = false
+                                            showChangeLevelsDialog = true
+                                        },
+                                        modifier = Modifier.testTag("workout_menu_change_levels")
+                                    )
+                                    HorizontalDivider()
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                if (preferences.keepScreenOn) "Keep Screen On: ON"
+                                                else "Keep Screen On: OFF"
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                Icons.Rounded.WbSunny,
+                                                contentDescription = null,
+                                                tint = if (preferences.keepScreenOn) ext.accentLime
+                                                else MaterialTheme.colorScheme.onSurfaceVariant
+                                            )
+                                        },
+                                        onClick = {
+                                            showOptionsMenu = false
+                                            onUpdatePreferences { it.copy(keepScreenOn = !it.keepScreenOn) }
+                                        }
+                                    )
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                if (preferences.restAudioBeep) "Rest Audio Beep: ON"
+                                                else "Rest Audio Beep: OFF"
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(
+                                                if (preferences.restAudioBeep) Icons.Rounded.VolumeUp
+                                                else Icons.Rounded.VolumeOff,
+                                                contentDescription = null
+                                            )
+                                        },
+                                        onClick = {
+                                            showOptionsMenu = false
+                                            onUpdatePreferences { it.copy(restAudioBeep = !it.restAudioBeep) }
+                                        }
+                                    )
+                                }
+                            }
                             IconButton(
                                 onClick = { showDiscardDialog = true },
                                 modifier = Modifier.testTag("workout_discard_button")
@@ -422,6 +509,69 @@ fun ActiveWorkoutScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDiscardDialog = false }) { Text(s.cancel) }
+            }
+        )
+    }
+
+    if (showChangeLevelsDialog) {
+        AlertDialog(
+            onDismissRequest = { showChangeLevelsDialog = false },
+            icon = { Icon(Icons.Rounded.Tune, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
+            title = { Text("Change Session Levels") },
+            text = {
+                val swappable = state.blocks.mapNotNull { blk ->
+                    val ex = exById[blk.exerciseId]
+                    if (ex != null && !ex.isCustom) blk to ex else null
+                }
+                if (swappable.isEmpty()) {
+                    Text(
+                        text = "This session only contains custom exercises.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    LazyColumn(
+                        modifier = Modifier.height(320.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        items(swappable, key = { it.first.blockId }) { (blk, curEx) ->
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.surfaceVariant,
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Column(
+                                    modifier = Modifier.padding(10.dp),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Text(
+                                        text = "${curEx.category} • ${curEx.name}",
+                                        style = MaterialTheme.typography.titleSmall
+                                    )
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                    ) {
+                                        (1..6).forEach { lvl ->
+                                            val selected = curEx.level == lvl
+                                            FilterChip(
+                                                selected = selected,
+                                                onClick = { onSetBlockLevel(blk.blockId, lvl) },
+                                                label = { Text("L$lvl", style = MonoMetricSmall) },
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("session_level_${blk.blockId}_l$lvl")
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(onClick = { showChangeLevelsDialog = false }) { Text("Done") }
             }
         )
     }

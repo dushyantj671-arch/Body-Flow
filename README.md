@@ -3,7 +3,7 @@
 **BodyFlow** is a native, offline-first Android calisthenics workout tracker built with **Kotlin**, **Jetpack Compose**, and **Material 3**. Designed around **≤ 20-minute daily bodyweight sessions**, it requires **zero gym equipment**, **no account**, and **no internet connection**.
 
 <p align="center">
-  <a href="https://github.com/dushyantj671-arch/Body-Flow/releases/latest/download/BodyFlow-debug.apk">
+  <a href="https://github.com/dushyantj671-arch/Body-Flow/releases/latest/download/BodyFlow.apk">
     <img src="https://img.shields.io/badge/Download_APK-Install_on_Android-CCFF00?style=for-the-badge&labelColor=0B0D10" alt="Download BodyFlow APK for Android" height="44" />
   </a>
 </p>
@@ -54,10 +54,9 @@ Because GitHub hosts source code, you install the app on your Android phone by d
 ### Method 1: Download from GitHub Releases (Easiest on Android)
 1. On your Android phone, open this repository in Chrome or your browser.
 2. Tap the **Download APK** button at the top of this page (or open `https://github.com/dushyantj671-arch/Body-Flow/releases/latest`).
-3. Under **Assets**, tap the `.apk` file (for example, `BodyFlow-debug.apk`) to download it.
-4. Once downloaded, tap the file in your notification shade or open the **Files** app → **Downloads**.
-5. If Android asks for permission to install apps from your browser:
-   - Tap **Settings** → toggle on **Allow from this source** → go back and tap **Install**.
+3. Tap `BodyFlow.apk` to download it, then open it from your notifications or **Files → Downloads**.
+4. If Android asks for permission to install apps from your browser, tap **Settings → Allow from this source**, then go back and tap **Install**.
+5. If **Google Play Protect** shows an *"Unrecognized app / Unsafe app blocked"* notice (standard for any open-source APK installed outside the Google Play Store), tap **More details → Install anyway**.
 6. Tap **Open** to launch **BodyFlow**!
 
 ### Method 2: Download an Auto-Built APK from GitHub Actions
