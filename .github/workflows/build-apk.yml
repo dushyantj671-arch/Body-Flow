@@ -52,3 +52,14 @@ jobs:
         with:
           files: BodyFlow-debug.apk
           generate_release_notes: true
+          make_latest: true
+
+      - name: Update Latest Direct-Download Release
+        if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: BodyFlow Latest APK
+          body: Automatically built Android APK from the latest commit. Tap `BodyFlow-debug.apk` below to download and install on Android.
+          files: BodyFlow-debug.apk
+          make_latest: true
