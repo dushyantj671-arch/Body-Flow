@@ -3,23 +3,12 @@
 **BodyFlow** is a native, offline-first Android calisthenics workout tracker built with **Kotlin**, **Jetpack Compose**, and **Material 3**. Designed around **≤ 20-minute daily bodyweight sessions**, it requires **zero gym equipment**, **no account**, and **no internet connection**.
 
 <p align="center">
-  <a href="https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest/download/BodyFlow-debug.apk">
-    <img src="https://img.shields.io/badge/DOWNLOAD_APK-Install_on_Android-CCFF00?style=for-the-badge&logo=android&logoColor=0B0D10&labelColor=0B0D10" alt="Download BodyFlow APK for Android" height="44" />
+  <a href="../../releases/latest/download/BodyFlow-debug.apk">
+    <img src="https://img.shields.io/badge/Download_APK-Install_on_Android-CCFF00?style=for-the-badge&labelColor=0B0D10" alt="Download BodyFlow APK for Android" height="44" />
   </a>
 </p>
 
-<p align="center">
-  <a href="https://github.com/YOUR_USERNAME/YOUR_REPO/releases/latest">
-    <img src="https://img.shields.io/badge/GitHub-Latest_Release-151A22?style=flat-square&logo=github&logoColor=white" alt="Latest Release" />
-  </a>
-  <a href="https://github.com/YOUR_USERNAME/YOUR_REPO/actions/workflows/build-apk.yml">
-    <img src="https://img.shields.io/badge/APK_Build-GitHub_Actions-22C55E?style=flat-square&logo=githubactions&logoColor=white" alt="Build Android APK" />
-  </a>
-  <img src="https://img.shields.io/badge/Android-7.0%2B_(API_24)-3DDC84?style=flat-square&logo=android&logoColor=white" alt="Android 7.0+" />
-  <img src="https://img.shields.io/badge/Equipment-Zero_Equipment-CCFF00?style=flat-square&labelColor=0B0D10" alt="Zero Equipment" />
-</p>
-
-> **Repo owner setup:** Replace `YOUR_USERNAME/YOUR_REPO` in the download links above with your GitHub username and repository name after pushing. Pushing to `main` automatically builds and attaches `BodyFlow-debug.apk` to your latest GitHub Release so the button works immediately.
+> *Note: Wait ~2 minutes after your first push to `main` for the **Build Android APK** workflow under the **Actions** tab to finish publishing the latest release APK.*
 
 ---
 
