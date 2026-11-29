@@ -3,14 +3,10 @@
 **BodyFlow** is a native, offline-first Android calisthenics workout tracker built with **Kotlin**, **Jetpack Compose**, and **Material 3**. Designed around **≤ 20-minute daily bodyweight sessions**, it requires **zero gym equipment**, **no account**, and **no internet connection**.
 
 <p align="center">
-  <a href="https://github.com/USERNAME/REPO/releases/latest">
+  <a href="https://github.com/dushyantj671-arch/Body-Flow/releases/latest">
     <img src="https://img.shields.io/badge/Download_APK-Install_on_Android-CCFF00?style=for-the-badge&labelColor=0B0D10" alt="Download BodyFlow APK for Android" height="44" />
   </a>
 </p>
-
-> **To activate this button:**
-> 1. Replace `USERNAME/REPO` in the link above with your actual GitHub username and repository name.
-> 2. Publish your first Release on GitHub (**Releases → Create a new release**), attach the `.apk` exported from AI Studio (or built via the **Actions** tab), and click **Publish release**.
 
 ---
 
@@ -57,7 +53,7 @@ Because GitHub hosts source code, you install the app on your Android phone by d
 
 ### Method 1: Download from GitHub Releases (Easiest on Android)
 1. On your Android phone, open this repository in Chrome or your browser.
-2. Scroll down and tap **Releases** (or open `https://github.com/<your-username>/<your-repo>/releases/latest`).
+2. Tap the **Download APK** button at the top of this page (or open `https://github.com/dushyantj671-arch/Body-Flow/releases/latest`).
 3. Under **Assets**, tap the `.apk` file (for example, `BodyFlow-debug.apk`) to download it.
 4. Once downloaded, tap the file in your notification shade or open the **Files** app → **Downloads**.
 5. If Android asks for permission to install apps from your browser:
@@ -94,8 +90,8 @@ If you just pushed this project to your own GitHub repository and want a direct 
 ### Steps
 1. Clone the repository:
    ```bash
-   git clone https://github.com/<your-username>/<your-repo>.git
-   cd <your-repo>
+   git clone https://github.com/dushyantj671-arch/Body-Flow.git
+   cd Body-Flow
    ```
 2. Decode the included debug keystore so the `debugConfig` signing configuration resolves cleanly:
    - **macOS / Linux:**
