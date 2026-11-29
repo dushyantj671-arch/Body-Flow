@@ -26,10 +26,20 @@ jobs:
       - name: Accept Android SDK licenses
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
 
-      - name: Decode debug keystore
+      - name: Prepare debug keystore
         run: |
           if [ -f debug.keystore.base64 ]; then
             base64 -d debug.keystore.base64 > debug.keystore
+          elif [ ! -f debug.keystore ]; then
+            keytool -genkeypair -v \
+              -keystore debug.keystore \
+              -storepass android \
+              -alias androiddebugkey \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
           fi
 
       - name: Set up Gradle
@@ -55,7 +65,7 @@ jobs:
         with:
           files: BodyFlow-debug.apk
           generate_release_notes: true
-          make_latest: true
+          make_latest: 'true'
 
       - name: Update Latest Direct-Download Release
         if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
@@ -65,4 +75,4 @@ jobs:
           name: BodyFlow Latest APK
           body: Automatically built Android APK from the latest commit. Tap `BodyFlow-debug.apk` below to download and install on Android.
           files: BodyFlow-debug.apk
-          make_latest: true
+          make_latest: 'true'

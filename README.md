@@ -3,7 +3,7 @@
 **BodyFlow** is a native, offline-first Android calisthenics workout tracker built with **Kotlin**, **Jetpack Compose**, and **Material 3**. Designed around **≤ 20-minute daily bodyweight sessions**, it requires **zero gym equipment**, **no account**, and **no internet connection**.
 
 <p align="center">
-  <a href="https://github.com/dushyantj671-arch/Body-Flow/releases/latest">
+  <a href="https://github.com/dushyantj671-arch/Body-Flow/releases/latest/download/BodyFlow-debug.apk">
     <img src="https://img.shields.io/badge/Download_APK-Install_on_Android-CCFF00?style=for-the-badge&labelColor=0B0D10" alt="Download BodyFlow APK for Android" height="44" />
   </a>
 </p>
