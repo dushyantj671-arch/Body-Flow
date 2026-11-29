@@ -1,0 +1,6 @@
+{
+  "name": "BodyFlow",
+  "description": "Offline-first zero-equipment calisthenics workout tracker with L1-L6 animated progressions, 20-minute daily routines, muscle map, body tracking, and 26 languages.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
